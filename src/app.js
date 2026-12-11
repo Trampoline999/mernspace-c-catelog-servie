@@ -3,7 +3,7 @@ import { globalErrorHandler } from "./common/middlewares/globalErrorHandler";
 
 const app = express();
 
-app.get("/", (req: Request, res: Response) => {
+app.get("/", (req, res) => {
     res.send("Hello World!");
 });
 
