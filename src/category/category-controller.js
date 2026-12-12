@@ -1,5 +1,4 @@
 import { validationResult } from "express-validator";
-import createHttpError from "http-errors";
 
 
 export class CategoryController {
@@ -8,13 +7,17 @@ export class CategoryController {
     this.categoryService = categoryService;
     this.logger = logger;
     this.create = this.create.bind(this);
+    this.getAll = this.getAll.bind(this);
+    this.getById = this.getById.bind(this);
+    this.update = this.update.bind(this);
+    this.delete = this.delete.bind(this);
   }
   async create(req, res, next) {
 
     const result = validationResult(req);
 
     if (!result.isEmpty()) {
-      return next(createHttpError(400, result.array()[0].msg));
+      return res.status(400).json({ errors: result.array() });
     }
     const { name, priceConfiguration, attributes } = req.body;
 

@@ -1,11 +1,11 @@
 import { expressjwt } from "express-jwt";
 import jwksRsa from "jwks-rsa";
-import { Config } from "../config/config.js";
+import config from "config";
 
 //check if token is valid
 export const authenticate = expressjwt({
   secret: jwksRsa.expressJwtSecret({
-    jwksUri: Config.JWKS_URI,
+    jwksUri: config.get("auth.jwks_uri"),
     cache: true,
     rateLimit: true,
   }),

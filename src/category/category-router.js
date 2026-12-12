@@ -3,27 +3,33 @@ import { CategoryController } from "./category-controller.js";
 import { CategoryService } from "./category-service.js";
 import categoryValidator from "./category-validator.js";
 import logger from "../config/logger.js";
-import createHttpError from "http-errors";
+import { authenticate } from "../common/middlewares/authenticate.js";
+import { canAccess } from "../common/middlewares/canAccess.js";
 const router = express.Router();
 
 const categoryService = new CategoryService();
 const categoryController = new CategoryController(categoryService, logger);
 
-const asyncWrapper = (RequestHandler) => {
-  return (req, res, next) => {
-    Promise.resolve(RequestHandler(req, res, next)).catch((err) => {
-      if (err instanceof Error) {
-        return next(createHttpError(err.status || 500, err.message))
-      }
-      return next(createHttpError(500, "failed to create category"))
-    })
-  }
-}
+const asyncWrapper = (requestHandler) => (req, res, next) => {
+  Promise.resolve(requestHandler(req, res, next)).catch(next);
+};
 
-router.post("/", categoryValidator, asyncWrapper(categoryController.create))
-router.get("/", asyncWrapper(categoryController.getAll));
-router.get("/:id", asyncWrapper(categoryController.getById))
-router.put("/:id", categoryValidator, asyncWrapper(categoryController.update))
-router.delete("/:id", asyncWrapper(categoryController.delete))
+router.post(
+  "/",
+  authenticate,
+  canAccess(["admin"]),
+  categoryValidator,
+  asyncWrapper(categoryController.create),
+);
+router.get("/", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.getAll));
+router.get("/:id", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.getById));
+router.put(
+  "/:id",
+  authenticate,
+  canAccess(["admin"]),
+  categoryValidator,
+  asyncWrapper(categoryController.update),
+);
+router.delete("/:id", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.delete));
 
 export default router;

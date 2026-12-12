@@ -123,7 +123,7 @@ export default checkSchema({
     in: ["body"],
     custom: {
       options: hasValue,
-      errorMessage: "Attribute default type is required",
+      errorMessage: "Attribute default value is required",
     },
   },
 
