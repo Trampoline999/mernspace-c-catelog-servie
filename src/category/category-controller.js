@@ -1,0 +1,64 @@
+import { validationResult } from "express-validator";
+import createHttpError from "http-errors";
+
+
+export class CategoryController {
+
+  constructor(categoryService, logger) {
+    this.categoryService = categoryService;
+    this.logger = logger;
+    this.create = this.create.bind(this);
+  }
+  async create(req, res, next) {
+
+    const result = validationResult(req);
+
+    if (!result.isEmpty()) {
+      return next(createHttpError(400, result.array()[0].msg));
+    }
+    const { name, priceConfiguration, attributes } = req.body;
+
+    const category = await this.categoryService.create({
+      name,
+      priceConfiguration,
+      attributes,
+    });
+    this.logger.info("category created", { id: category._id });
+    res.status(201).json({ message: "category created successfully", data: category });
+
+  }
+
+
+  async getAll(req, res, next) {
+
+    const categories = await this.categoryService.getAll();
+    this.logger.info("categories fetched", { count: categories.length });
+    res.status(200).json({ message: "categories fetched successfully", data: categories });
+  }
+
+  async getById(req, res, next) {
+    const { id } = req.params;
+
+    const category = await this.categoryService.getById(id);
+    this.logger.info("category fetched", { id: category._id });
+    res.status(200).json({ message: "category fetched successfully", data: category });
+  }
+
+  async update(req, res, next) {
+    const { id } = req.params;
+
+    const { name, priceConfiguration, attributes } = req.body
+
+    const category = await this.categoryService.update(id, { name, priceConfiguration, attributes });
+    this.logger.info("category updated", { id: category._id });
+    res.status(200).json({ message: "category updated successfully", data: category });
+  }
+  async delete(req, res, next) {
+    const { id } = req.params;
+
+    const category = await this.categoryService.delete(id);
+    this.logger.info("category deleted", { id: category._id });
+    res.status(200).json({ message: "category deleted successfully", data: category });
+  }
+
+}

@@ -6,6 +6,7 @@ import logger from "../../config/logger.js";
 export const globalErrorHandler = (
     err,
     req,
+    res,
     next,
 ) => {
     const errorId = uuidv4();
