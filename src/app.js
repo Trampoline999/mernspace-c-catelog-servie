@@ -1,5 +1,5 @@
-import express, { Request, Response } from "express";
-import { globalErrorHandler } from "./common/middlewares/globalErrorHandler";
+import express from "express";
+import { globalErrorHandler } from './common/middlewares/globalErrorHandler.js';
 
 const app = express();
 
