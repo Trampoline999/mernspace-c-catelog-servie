@@ -7,13 +7,13 @@ export class CategoryController {
   constructor(categoryService, logger) {
     this.categoryService = categoryService;
     this.logger = logger;
-    this.create = this.create.bind(this);
-    this.getAll = this.getAll.bind(this);
-    this.getById = this.getById.bind(this);
-    this.update = this.update.bind(this);
-    this.delete = this.delete.bind(this);
+    this.createCategory = this.createCategory.bind(this);
+    this.getAllCategories = this.getAllCategories.bind(this);
+    this.getCategoryById = this.getCategoryById.bind(this);
+    this.updateCategory = this.updateCategory.bind(this);
+    this.deleteCategory = this.deleteCategory.bind(this);
   }
-  async create(req, res, next) {
+  async createCategory(req, res, next) {
 
     const result = validationResult(req);
 
@@ -33,34 +33,60 @@ export class CategoryController {
   }
 
 
-  async getAll(req, res, next) {
+  async getAllCategories(req, res, next) {
 
     const categories = await this.categoryService.getAll();
     this.logger.info("categories fetched", { count: categories.length });
     res.status(200).json({ message: "categories fetched successfully", data: categories });
   }
 
-  async getById(req, res, next) {
-    const { id } = req.params;
 
-    const category = await this.categoryService.getById(id);
+  async getCategoryById(req, res, next) {
+    const { id } = req.params;
+    const categoryId = Number(id);
+
+    if (!id || Number.isNaN(categoryId)) {
+      return next(createHttpError(400, "Invalid category ID"));
+    }
+
+    const category = await this.categoryService.getById(categoryId);
     this.logger.info("category fetched", { id: category._id });
     res.status(200).json({ message: "category fetched successfully", data: category });
   }
 
-  async update(req, res, next) {
+
+  async updateCategory(req, res, next) {
     const { id } = req.params;
+    const categoryId = Number(id);
 
-    const { name, priceConfiguration, attributes } = req.body
+    if (!id || Number.isNaN(categoryId)) {
+      return next(createHttpError(400, "Invalid category ID"));
+    }
 
-    const category = await this.categoryService.update(id, { name, priceConfiguration, attributes });
+    const result = validationResult(req);
+
+    if (!result.isEmpty()) {
+      return next(createHttpError(400, result.array()[0].msg));
+    }
+
+    const { name, priceConfiguration, attributes } = req.body;
+
+    const category = await this.categoryService.update(categoryId, { name, priceConfiguration, attributes });
     this.logger.info("category updated", { id: category._id });
     res.status(200).json({ message: "category updated successfully", data: category });
   }
-  async delete(req, res, next) {
-    const { id } = req.params;
 
-    const category = await this.categoryService.delete(id);
+
+
+  async deleteCategory(req, res, next) {
+    const { id } = req.params;
+    const categoryId = Number(id);
+
+    if (!id || Number.isNaN(categoryId)) {
+      return next(createHttpError(400, "Invalid category ID"));
+    }
+
+    const category = await this.categoryService.delete(categoryId);
     this.logger.info("category deleted", { id: category._id });
     res.status(200).json({ message: "category deleted successfully", data: category });
   }

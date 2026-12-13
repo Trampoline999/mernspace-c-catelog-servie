@@ -25,17 +25,17 @@ router.post(
   authenticate,
   canAccess(["admin"]),
   categoryValidator,
-  asyncWrapper(categoryController.create),
+  asyncWrapper(categoryController.createCategory),
 );
-router.get("/", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.getAll));
-router.get("/:id", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.getById));
+router.get("/", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.getAllCategories));
+router.get("/:id", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.getCategoryById));
 router.put(
   "/:id",
   authenticate,
   canAccess(["admin"]),
   categoryValidator,
-  asyncWrapper(categoryController.update),
+  asyncWrapper(categoryController.updateCategory),
 );
-router.delete("/:id", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.delete));
+router.delete("/:id", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.deleteCategory));
 
 export default router;

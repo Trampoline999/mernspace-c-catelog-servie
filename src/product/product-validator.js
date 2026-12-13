@@ -9,7 +9,7 @@ const isNonEmptyObject = (value) => {
 };
 
 /**
- * Validates the request body for product creation.
+ * Validates the request body for product creation and updates.
  */
 export default checkSchema({
   name: {
@@ -32,22 +32,14 @@ export default checkSchema({
     },
   },
 
-  images: {
-    in: ["body"],
-    isArray: {
-      options: { min: 1 },
-      errorMessage: "Product images must contain at least one image",
-    },
-  },
-
-  "images.*": {
+  image: {
     in: ["body"],
     isString: {
-      errorMessage: "Each image must be a string",
+      errorMessage: "Product image must be a string",
     },
     trim: true,
     notEmpty: {
-      errorMessage: "Image URL cannot be empty",
+      errorMessage: "Product image is required",
     },
   },
 
@@ -126,11 +118,11 @@ export default checkSchema({
     },
   },
 
-  category: {
+  categoryId: {
     in: ["body"],
     optional: true,
     notEmpty: {
-      errorMessage: "Category cannot be empty",
+      errorMessage: "Category ID cannot be empty",
     },
   },
 
