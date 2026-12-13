@@ -3,9 +3,9 @@ import createHttpError from "http-errors";
 import { ProductController } from "./product-controller.js";
 import { ProductService } from "./product-service.js";
 import productValidator from "./product-validator.js";
-import logger from "../utils/logger.js";
-import { authenticate } from "../middlewares/auth.middleware.js";
-import { canAccess } from "../middlewares/permissions.middleware.js";
+import logger from "../config/logger.js";
+import { authenticate } from "../common/middlewares/authenticate.js";
+import { canAccess } from "../common/middlewares/canAccess.js";
 
 
 const router = express.Router();

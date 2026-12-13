@@ -1,6 +1,7 @@
 import express from "express";
 import { globalErrorHandler } from './common/middlewares/globalErrorHandler.js';
 import categoryRouter from "./category/category-router.js";
+import productRouter from "./product/product-router.js";
 import cookieParser from "cookie-parser";
 
 const app = express();

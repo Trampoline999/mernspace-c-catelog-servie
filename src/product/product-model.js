@@ -68,7 +68,7 @@ const productSchema = new mongoose.Schema({
   },
 
   isPublish: {
-    type: boolean,
+    type: "boolean",
     required: false,
     default: false,
   },
