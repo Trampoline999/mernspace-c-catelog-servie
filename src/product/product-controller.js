@@ -7,6 +7,7 @@ export class ProductController {
     this.logger = logger;
   }
 
+
   createProduct = async (req, res, next) => {
     const result = validationResult(req);
 
@@ -16,23 +17,30 @@ export class ProductController {
 
     const { name, description, image, priceConfiguration, attributes, tenantId, categoryId, isPublish } = req.body;
 
-    //todo: image upload
-    const product = await this.productService.create({
+    const product = {
       name,
       description,
       image,
-      priceConfiguration,
-      attributes,
+      priceConfiguration:
+        typeof priceConfiguration === "string"
+          ? JSON.parse(priceConfiguration)
+          : priceConfiguration,
+      attributes:
+        typeof attributes === "string" ? JSON.parse(attributes) : attributes,
       tenantId,
       categoryId,
-      isPublish
-    });
+      isPublish,
+    };
 
-    this.logger(200, `Product created successfully with id: ${product._id}`);
+    // #todo: image upload implementation
+
+    const newProduct = await this.productService.create(product);
+
+    this.logger.info(`Product created successfully with id: ${newProduct._id}`);
 
     return res.status(201).json({
       status: 201,
-      data: product,
+      data: newProduct,
       message: "Product created successfully"
     });
   };
@@ -40,7 +48,7 @@ export class ProductController {
   getAllProducts = async (req, res, next) => {
     const products = await this.productService.getAll();
 
-    this.logger(200, "Products fetched successfully");
+    this.logger.info("Products fetched successfully");
 
     return res.status(200).json({
       status: 200,
@@ -59,7 +67,7 @@ export class ProductController {
 
     const product = await this.productService.getById(productId);
 
-    this.logger(200, `Product fetched successfully with id: ${product._id}`);
+    this.logger.info(`Product fetched successfully with id: ${product._id}`);
 
     return res.status(200).json({
       status: 200,
@@ -84,6 +92,7 @@ export class ProductController {
 
     const { name, description, image, priceConfiguration, attributes, tenantId, categoryId, isPublish } = req.body;
 
+
     const product = await this.productService.update(productId, {
       name,
       description,
@@ -95,7 +104,7 @@ export class ProductController {
       isPublish
     });
 
-    this.logger(200, `Product updated successfully with id: ${product._id}`);
+    this.logger.info(`Product updated successfully with id: ${product._id}`);
 
     return res.status(200).json({
       status: 200,
@@ -114,7 +123,7 @@ export class ProductController {
 
     const product = await this.productService.delete(productId);
 
-    this.logger(200, `Product deleted successfully with id: ${product._id}`);
+    this.logger.info(`Product deleted successfully with id: ${product._id}`);
 
     return res.status(200).json({
       status: 200,

@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { type } from "os";
 
 
 const attributesSchema = new mongoose.Schema({
@@ -68,7 +67,7 @@ const productSchema = new mongoose.Schema({
   },
 
   isPublish: {
-    type: "boolean",
+    type: Boolean,
     required: false,
     default: false,
   },

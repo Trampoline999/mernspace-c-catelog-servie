@@ -13,49 +13,7 @@ const isNonEmptyObject = (value) => {
   return Object.keys(value).length > 0;
 };
 
-/**
- * Validates the request body for POST /categories.
- *
- * Expected shape:
- * {
- *   name: "Pizza",
- *   priceConfiguration: {
- *     size: {
- *       priceType: "base",
- *       availableOptions: ["small", "large"]
- *     }
- *   },
- *   attributes: [
- *     {
- *       name: "Spice level",
- *       widgetType: "radio",
- *       defaultValue: "medium",
- *       availableOptions: ["mild", "medium", "hot"]
- *     }
- *   ]
- * }
- */
-export default checkSchema({
-  name: {
-    in: ["body"],
-    trim: true,
-    notEmpty: {
-      errorMessage: "Category name is required",
-    },
-    isLength: {
-      options: { min: 2, max: 100 },
-      errorMessage: "Category name must be between 2 and 100 characters",
-    },
-  },
-
-  priceConfiguration: {
-    in: ["body"],
-    custom: {
-      options: isNonEmptyObject,
-      errorMessage: "Price configuration must be a non-empty object",
-    },
-  },
-
+export const priceConfigurationRules = {
   "priceConfiguration.*": {
     in: ["body"],
     custom: {
@@ -90,15 +48,9 @@ export default checkSchema({
       errorMessage: "Price options cannot be empty",
     },
   },
+};
 
-  attributes: {
-    in: ["body"],
-    isArray: {
-      options: { min: 1 },
-      errorMessage: "Attributes must contain at least one item",
-    },
-  },
-
+export const attributesRules = {
   "attributes.*.name": {
     in: ["body"],
     trim: true,
@@ -145,4 +97,62 @@ export default checkSchema({
       errorMessage: "Attribute options cannot be empty",
     },
   },
+};
+
+export const nameRule = {
+  in: ["body"],
+  trim: true,
+  notEmpty: {
+    errorMessage: "Category name is required",
+  },
+  isLength: {
+    options: { min: 2, max: 100 },
+    errorMessage: "Category name must be between 2 and 100 characters",
+  },
+};
+
+export const priceConfigurationRule = {
+  in: ["body"],
+  custom: {
+    options: isNonEmptyObject,
+    errorMessage: "Price configuration must be a non-empty object",
+  },
+};
+
+export const attributesRule = {
+  in: ["body"],
+  isArray: {
+    options: { min: 1 },
+    errorMessage: "Attributes must contain at least one item",
+  },
+};
+
+/**
+ * Validates the request body for POST /categories.
+ *
+ * Expected shape:
+ * {
+ *   name: "Pizza",
+ *   priceConfiguration: {
+ *     size: {
+ *       priceType: "base",
+ *       availableOptions: ["small", "large"]
+ *     }
+ *   },
+ *   attributes: [
+ *     {
+ *       name: "Spice level",
+ *       widgetType: "radio",
+ *       defaultValue: "medium",
+ *       availableOptions: ["mild", "medium", "hot"]
+ *     }
+ *   ]
+ * }
+ */
+export default checkSchema({
+  name: nameRule,
+  priceConfiguration: priceConfigurationRule,
+  ...priceConfigurationRules,
+  attributes: attributesRule,
+  ...attributesRules,
 });

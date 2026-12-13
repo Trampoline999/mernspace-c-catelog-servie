@@ -3,9 +3,11 @@ import createHttpError from "http-errors";
 import { CategoryController } from "./category-controller.js";
 import { CategoryService } from "./category-service.js";
 import categoryValidator from "./category-validator.js";
+import categoryUpdateValidator from "./category-update-validator.js";
 import logger from "../config/logger.js";
 import { authenticate } from "../common/middlewares/authenticate.js";
 import { canAccess } from "../common/middlewares/canAccess.js";
+import fileUpload from "express-fileupload";
 const router = express.Router();
 
 const categoryService = new CategoryService();
@@ -24,6 +26,7 @@ router.post(
   "/",
   authenticate,
   canAccess(["admin"]),
+  fileUpload(),
   categoryValidator,
   asyncWrapper(categoryController.createCategory),
 );
@@ -33,7 +36,7 @@ router.put(
   "/:id",
   authenticate,
   canAccess(["admin"]),
-  categoryValidator,
+  categoryUpdateValidator,
   asyncWrapper(categoryController.updateCategory),
 );
 router.delete("/:id", authenticate, canAccess(["admin"]), asyncWrapper(categoryController.deleteCategory));
