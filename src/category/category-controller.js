@@ -1,4 +1,5 @@
 import { validationResult } from "express-validator";
+import createHttpError from "http-errors";
 
 
 export class CategoryController {
@@ -17,7 +18,7 @@ export class CategoryController {
     const result = validationResult(req);
 
     if (!result.isEmpty()) {
-      return res.status(400).json({ errors: result.array() });
+      return next(createHttpError(400, result.array()[0].msg));
     }
     const { name, priceConfiguration, attributes } = req.body;
 

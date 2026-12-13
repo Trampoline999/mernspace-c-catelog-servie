@@ -1,4 +1,5 @@
 import express from "express";
+import createHttpError from "http-errors";
 import { CategoryController } from "./category-controller.js";
 import { CategoryService } from "./category-service.js";
 import categoryValidator from "./category-validator.js";
@@ -11,7 +12,12 @@ const categoryService = new CategoryService();
 const categoryController = new CategoryController(categoryService, logger);
 
 const asyncWrapper = (requestHandler) => (req, res, next) => {
-  Promise.resolve(requestHandler(req, res, next)).catch(next);
+  Promise.resolve(requestHandler(req, res, next)).catch((err) => {
+    if (err instanceof createHttpError.HttpError) {
+      return next(err);
+    }
+    return next(createHttpError(500, err.message));
+  });
 };
 
 router.post(

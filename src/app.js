@@ -9,6 +9,7 @@ app.use(cookieParser())
 app.use(express.urlencoded({ extended: false }));
 
 app.use("/categories", categoryRouter);
+app.use("/products", productRouter);
 app.use(globalErrorHandler);
 
 export default app;
