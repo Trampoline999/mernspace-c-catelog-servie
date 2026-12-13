@@ -6,7 +6,8 @@ export class ProductController {
     this.productService = productService;
     this.logger = logger;
   }
-  async createProduct(req, res, next) {
+
+  createProduct = async (req, res, next) => {
     const result = validationResult(req);
 
     if (!result.isEmpty()) {
@@ -15,6 +16,7 @@ export class ProductController {
 
     const { name, description, image, priceConfiguration, attributes, tenantId, categoryId, isPublish } = req.body;
 
+    //todo: image upload
     const product = await this.productService.create({
       name,
       description,
@@ -33,9 +35,9 @@ export class ProductController {
       data: product,
       message: "Product created successfully"
     });
-  }
+  };
 
-  async getAllProducts(req, res, next) {
+  getAllProducts = async (req, res, next) => {
     const products = await this.productService.getAll();
 
     this.logger(200, "Products fetched successfully");
@@ -45,9 +47,9 @@ export class ProductController {
       data: products,
       message: "Products fetched successfully"
     });
-  }
+  };
 
-  async getProductById(req, res, next) {
+  getProductById = async (req, res, next) => {
     const { id } = req.params;
     const productId = Number(id);
 
@@ -64,9 +66,9 @@ export class ProductController {
       data: product,
       message: "Product fetched successfully"
     });
-  }
+  };
 
-  async updateProduct(req, res, next) {
+  updateProduct = async (req, res, next) => {
     const { id } = req.params;
     const productId = Number(id);
 
@@ -100,9 +102,9 @@ export class ProductController {
       data: product,
       message: "Product updated successfully"
     });
-  }
+  };
 
-  async deleteProduct(req, res, next) {
+  deleteProduct = async (req, res, next) => {
     const { id } = req.params;
     const productId = Number(id);
 
@@ -119,5 +121,5 @@ export class ProductController {
       data: product,
       message: "Product deleted successfully"
     });
-  }
+  };
 }

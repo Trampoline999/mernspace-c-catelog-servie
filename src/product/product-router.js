@@ -26,6 +26,7 @@ const asyncWrapper = (requestHandler) => {
   }
 };
 
+
 router.post("/", authenticate,
   canAccess(["admin"]), productValidator, asyncWrapper(productController.createProduct))
 router.get("/", authenticate,
